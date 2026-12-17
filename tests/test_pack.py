@@ -159,7 +159,7 @@ class FunctionReferenceTest(unittest.TestCase):
 class PlayerTextSafetyTest(unittest.TestCase):
     """Names typed by players must never be pasted into a command.
 
-    Players name a spot by renaming an item in an anvil. If that text went
+    Players name a spot by writing it in a Book and Quill. If that text went
     through a macro, a name with quotes could break the command or inject a
     click_event that runs with the rights of whoever clicks it, such as an
     operator. So it is only copied with "set from" and shown with nbt text
@@ -193,11 +193,11 @@ class PlayerTextSafetyTest(unittest.TestCase):
             with self.subTest(function=name):
                 self.assertFalse(packlib.is_macro(ROOT / packlib.function_path(name)))
 
-    def test_spot_name_comes_from_the_held_item(self):
+    def test_spot_name_comes_from_the_held_book(self):
         lines = [line for _, line in packlib.command_lines(ROOT / packlib.function_path(self.PLAYER_TEXT_ENTRY))]
         self.assertIn(
             'data modify storage minemap:tmp new.name set from entity @s '
-            'SelectedItem.components."minecraft:custom_name"',
+            'SelectedItem.components."minecraft:writable_book_content".pages[0]',
             lines,
         )
 

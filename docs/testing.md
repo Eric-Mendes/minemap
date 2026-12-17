@@ -35,12 +35,15 @@ The automated tests in `tests/` check the pack's structure. They cannot check th
 
 | Do | Expect |
 |---|---|
-| `/give @s name_tag`, rename it to `Home` in an anvil, hold it, `/trigger log_spot` | Everyone sees `Player <you> saved Home at x;y;z [Teleport]`. The Name Tag stays in your hand. |
+| `/give @s writable_book`, write `Home` on page 1 (do not sign), hold it, `/trigger log_spot` | Everyone sees `Player <you> saved Home at x;y;z [Teleport]`. The book stays in your hand. |
 | `/trigger log_spot` again in another place | A second `Home` entry with a new id. |
-| `/trigger log_spot` with an empty hand, or an item that was never renamed | Red `Hold an item renamed in an anvil...`, nothing stored. |
+| Hold a Name Tag or sword renamed in an anvil, `/trigger log_spot` | Red `Write the spot's name on the first page...`, nothing stored. |
+| Hold a Book and Quill with an empty first page, `/trigger log_spot` | Red `The first page is empty...`, nothing stored. |
+| Write more than 50 characters on page 1 and save | The name is cut to its first 50 characters. |
+| `/trigger log_spot` with an empty hand, or a signed Written Book | Red `Write the spot's name on the first page...`, nothing stored. |
 | `/data get storage minemap:log entries[-1]` | `type:"spot"`, `name:"Home"` (a plain string, not a compound). |
-| Rename an item to `Cool Cave "test" \ {` and save it | Saved and shown exactly as typed, in the announcement, the list and the teleport message. |
-| Rename an item to `"},{"text":"X","color":"red` and save it | The whole text is shown as typed, not as a red X. (Anvil names are at most 50 characters, so this is a short injection attempt.) |
+| Write `Cool Cave "test" \ {` on page 1 and save it | Saved and shown exactly as typed, in the announcement, the list and the teleport message. |
+| Write `"},{"text":"X","color":"red","click_event":{"action":"run_command","command":"/kill @s"}}` on page 1, save it, then click the name in chat | The first 50 characters are shown exactly as typed, not as a red X, and clicking does nothing. Also try a shorter attempt that fits in 50 characters: `"},{"text":"X","color":"red`. |
 | `/function minemap:spot {name:"Base"}` | `Player <you> saved Base at ...` |
 | `/trigger log_list` | Spots show as `#id Home (spot) at x;y;z`, with the same **[Teleport]** button. |
 

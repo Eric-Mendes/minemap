@@ -63,7 +63,7 @@ Run by operators with /function:
 | `tick` | | Re-enables triggers, dispatches, resets. |
 | `detect_biome` | | One `execute if biome` line per vanilla biome. The first match calls `add` with `return run`, which stops the function. A red message goes to the player when nothing matches. |
 | `detect_structure` | | The same idea, with a `location_check` predicate per structure. Some lines group several ids, for example the seven Ruined Portal variants. |
-| `spot_trigger` | | Copies the name of the player's held item into `minemap:tmp new.name`, then calls `save`. Refuses when the item has no custom name. |
+| `spot_trigger` | | Copies page 1 of the player's held Book and Quill into `minemap:tmp new.name`, cut to 50 characters, then calls `save`. Refuses anything else, and empty pages. |
 | `add` | `type`, `article`, `name` | Writes its arguments to `minemap:tmp new` and calls `save`. Only for names written in the pack or typed by operators. |
 | `save` | | Gives the player an id if needed, appends `minemap:tmp new` to the log at the player's position and announces it. Needs a real player as `@s`, because it reads the `Dimension` tag that only players have. Deliberately not a macro. |
 | `new_id` | | Hands out the next player number from `#last minemap.id`. |
@@ -122,14 +122,16 @@ Functions use it to pass macro arguments. Nothing in it needs to survive between
 | `log_spot`, `log_biome`, `log_structure`, `log_list`, `log_tp` | `trigger` | Players. For `log_list` the value is the page; for `log_tp` it is the entry id. |
 | `minemap.id` | `dummy` | Players (their number) and `#last` (the counter). |
 | `minemap.config` | `dummy` | `#10` (the constant 10, for page maths) and `#tp_everyone` (0 or 1). |
-| `minemap.tmp` | `dummy` | Fake players `#total`, `#skip`, `#n`, `#left`, `#index`. |
+| `minemap.tmp` | `dummy` | Fake players `#total`, `#skip`, `#n`, `#left`, `#index`, `#len`. |
 | `minemap.x`, `minemap.y`, `minemap.z` | `dummy` | Players, briefly, inside `save`. |
 
 Every `minemap.tmp` value and the `minemap:tmp` storage are shared by all players. That is safe because Minecraft runs `execute as @a run function ...` one player at a time, to completion. Do not introduce `schedule` calls that rely on them.
 
 ## Named spots and player text
 
-`/trigger` only carries numbers, so a player names a spot with an item renamed in an anvil. `spot_trigger` reads it from `SelectedItem.components."minecraft:custom_name"`. A plain name is stored there as a string. A styled one is a text component compound, and its `text` is used. Any other shape is refused.
+`/trigger` only carries numbers, so a player writes the spot's name on the first page of a Book and Quill. `spot_trigger` reads it from `SelectedItem.components."minecraft:writable_book_content".pages[0]`. A page is stored either as a plain string or as `{raw:"...",filtered:"..."}`, when a chat filter is active. In the second case `raw` is used. Empty pages and anything else are refused, and the name is cut to 50 characters with `set string`.
+
+A Book and Quill is used instead of an item renamed in an anvil, so that minemap never treats the names players give their tools or pets as spot names.
 
 That name is text a player controls, so it is handled with two rules:
 
@@ -160,7 +162,7 @@ Starting with 26.3 (format 121), predicates name their type with `"type"` instea
 These are current behaviours, not decisions to defend. Fixes are welcome; please add a test with each one where you can.
 
 1. **Article in operator commands.** `biome` and `structure` always pass `article:"a"`.
-2. **Quotes in operator names.** The operator commands `biome`, `structure` and `spot` paste `name` into SNBT inside `add`, so a `"` or `\` breaks the command. Names from renamed items are not affected; see [Named spots and player text](#named-spots-and-player-text).
+2. **Quotes in operator names.** The operator commands `biome`, `structure` and `spot` paste `name` into SNBT inside `add`, so a `"` or `\` breaks the command. Names written in a Book and Quill are not affected; see [Named spots and player text](#named-spots-and-player-text).
 3. **Negative trigger values.** `tick` only resets scores of 1 or more. After `/trigger log_list set -3` the score stays at -3, so a later `/trigger log_list add 5` opens page 2.
 4. **Bare `/trigger log_tp`.** This adds 1 to the score, which means "teleport to #1".
 5. **`teleport_off` and operators.** It blocks `/trigger log_tp` for operators too, though the message says teleporting is "limited to operators". Operators must use `/function minemap:tp`.

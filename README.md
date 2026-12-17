@@ -43,7 +43,7 @@ Anyone can type these. `/trigger` needs no cheats or operator rights.
 
 | Command | What it does |
 |---|---|
-| `/trigger log_spot` | Saves where you are standing, under the name of the item in your main hand. See [Saving a named spot](#saving-a-named-spot). |
+| `/trigger log_spot` | Saves where you are standing, under the name written in the Book and Quill in your main hand. See [Saving a named spot](#saving-a-named-spot). |
 | `/trigger log_biome` | Logs the biome you are standing in. |
 | `/trigger log_structure` | Logs the structure you are standing inside. You must be inside one of its pieces, not just near it. |
 | `/trigger log_list` | Shows the 10 newest entries. Click **[Older entries]** for the next page. |
@@ -52,13 +52,13 @@ Anyone can type these. `/trigger` needs no cheats or operator rights.
 
 #### Saving a named spot
 
-`/trigger` only accepts numbers, so minemap takes the name from an item instead:
+`/trigger` only accepts numbers, so minemap reads the name from a Book and Quill instead:
 
-1. Rename any item in an anvil. A Name Tag called `Home` is the classic choice. Renaming costs 1 level of experience, and nothing in creative mode.
-2. Hold it in your main hand and stand where you want the spot.
+1. Open a Book and Quill and write the name, for example `Cool Cave`, on the first page. Do not sign it.
+2. Hold the book in your main hand and stand where you want the spot.
 3. Run `/trigger log_spot`.
 
-The item is not used up, so you can save the same name again somewhere else. The spot shows in the log as `#12 Home (spot) at x;y;z`.
+The whole first page becomes the name, cut to 50 characters, so keep it to a short line. The book is not used up: rewrite the page to save the next spot. The spot shows in the log as `#12 Home (spot) at x;y;z`.
 
 When you teleport you get 10 seconds of Slow Falling, in case the spot was logged in mid-air. Teleporting works across dimensions.
 
@@ -89,7 +89,7 @@ Removing the datapack does not delete the log. Adding it back later brings the e
 
 - The log is shared. Every player sees every entry, including other players' named spots, and, unless teleporting is turned off, can teleport to it.
 - There is no in-game way to delete or rename an entry, and nothing stops the same place from being logged twice.
-- The operator `biome` and `structure` commands always write "a", so you get "a Ancient City". Names typed into the operator `/function` commands must not contain `"` or `\`. Names that players give through renamed items are safe: they are shown as plain text, whatever they contain.
+- The operator `biome` and `structure` commands always write "a", so you get "a Ancient City". Names typed into the operator `/function` commands must not contain `"` or `\`. Names that players write in a Book and Quill are safe: they are shown as plain text, whatever they contain.
 - `/trigger log_tp` with no `set <id>` teleports you to entry `#1`.
 - `teleport_off` also blocks the chat buttons for operators. Operators can still use `/function minemap:tp`.
 
