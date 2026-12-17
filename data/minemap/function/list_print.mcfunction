@@ -1,0 +1,1 @@
+$tellraw @s ["",{"text":"[Teleport]","color":"aqua","click_event":{"action":"run_command","command":"/trigger log_tp set $(id)"},"hover_event":{"action":"show_text","value":"Go to #$(id) in $(dimension)"}}," #$(id) $(name) ($(type)) at $(x);$(y);$(z)"]

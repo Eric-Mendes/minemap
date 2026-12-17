@@ -1,0 +1,1 @@
+$tellraw @a ["Player ",{"selector":"@s"}," found $(article) $(name) $(type) at $(x);$(y);$(z) ",{"text":"[Teleport]","color":"aqua","click_event":{"action":"run_command","command":"/trigger log_tp set $(id)"},"hover_event":{"action":"show_text","value":"Go to #$(id) in $(dimension)"}}]

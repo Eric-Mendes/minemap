@@ -1,0 +1,26 @@
+{
+  "pack": {
+    "description": "minemap - log biomes and structures",
+    "min_format": 88,
+    "max_format": 129
+  },
+  "overlays": {
+    "entries": [
+      {
+        "directory": "v26_2",
+        "min_format": 107,
+        "max_format": 120
+      },
+      {
+        "directory": "v26_3",
+        "min_format": 121,
+        "max_format": 129
+      },
+      {
+        "directory": "v26_4",
+        "min_format": 129,
+        "max_format": 129
+      }
+    ]
+  }
+}
