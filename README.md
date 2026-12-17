@@ -1,1 +1,91 @@
 # minemap
+
+A Minecraft Java Edition datapack that keeps a shared log of the biomes and structures players find, and lets them teleport back to them.
+
+Stand somewhere interesting and run one command. minemap detects the biome or structure, saves where you are and tells the whole server. Anyone can open the log later and click **[Teleport]** to go back.
+
+```
+Player Steve found a Cherry Grove biome at 120;72;-340 [Teleport]
+```
+
+It runs on vanilla, needs no mods, and every player command works without operator rights.
+
+## Supported versions
+
+The pack declares data pack formats **88 to 129**, which is Minecraft **1.21.9 through 26.4.x**.
+
+| Data pack format | What changes | Ids checked against |
+|---|---|---|
+| 88 – 106 | base biome and structure lists | 1.21.9, 1.21.11, 26.1.2 |
+| 107 – 120 | adds Sulfur Caves | 26.2 |
+| 121 – 128 | adds Dappled Forest and Abandoned Camp, new predicate syntax | 26.3 |
+| 129 | adds Ice Caves | 26.4.1 |
+
+For every version in the last column, the test suite checks the detection lists against the game's own biome and structure registries. Each version gets its own detection files through [overlays](docs/architecture.md#version-overlays).
+
+## Install
+
+1. Download `minemap-<version>.zip` from the [latest release](https://github.com/Eric-Mendes/minemap/releases/latest).
+2. Put the zip, without unzipping it, into the world's `datapacks` folder:
+   - Single player: `.minecraft/saves/<world>/datapacks/`. For a new world, you can also use **Data Packs** on the Create New World screen and drag the zip into the window.
+   - Server: `<server>/world/datapacks/`.
+3. Run `/reload` in game, or restart the server.
+4. Run `/datapack list` to check that it worked. `file/minemap…` should be listed as enabled.
+
+You can also make the zip yourself from a clone of this repository with `python3 tools/build.py`. The file appears at `dist/minemap.zip`.
+
+## Use
+
+### Players
+
+Anyone can type these. `/trigger` needs no cheats or operator rights.
+
+| Command | What it does |
+|---|---|
+| `/trigger log_biome` | Logs the biome you are standing in. |
+| `/trigger log_structure` | Logs the structure you are standing inside. You must be inside one of its pieces, not just near it. |
+| `/trigger log_list` | Shows the 10 newest entries. Click **[Older entries]** for the next page. |
+| `/trigger log_list set <page>` | Jumps to a page of the log. |
+| `/trigger log_tp set <id>` | Teleports you to entry `#id`. The **[Teleport]** buttons in chat do the same. |
+
+When you teleport you get 10 seconds of Slow Falling, in case the spot was logged in mid-air. Teleporting works across dimensions.
+
+### Operators
+
+| Command | What it does |
+|---|---|
+| `/function minemap:teleport_off` | Stops players from teleporting with `/trigger log_tp` and the chat buttons. |
+| `/function minemap:teleport_on` | Lets everyone teleport again (the default). |
+| `/function minemap:tp {id:5}` | Teleports you to entry `#5`, even when teleporting is off. |
+| `/function minemap:biome {name:"Spruce Forest"}` | Logs a biome with a custom name at your position. |
+| `/function minemap:structure {name:"Village"}` | Logs a structure with a custom name at your position. |
+
+The teleport setting is kept when you run `/reload` or restart the server.
+
+## How the data is stored
+
+Every entry lives in the world's command storage at `minemap:log entries`, in the order it was logged. Entry `#1` is the first one. Each entry holds the type, the name, the dimension, the exact position and a number for the player who found it. You can inspect it with:
+
+```
+/data get storage minemap:log entries
+```
+
+Removing the datapack does not delete the log. Adding it back later brings the entries back.
+
+## Known limitations
+
+- The log is shared. Every player sees every entry and, unless teleporting is turned off, can teleport to it.
+- There is no in-game way to delete or rename an entry, and nothing stops the same place from being logged twice.
+- The custom-name operator commands always write "a", so you get "a Ancient City". Names containing `"` or `\` break them.
+- `/trigger log_tp` with no `set <id>` teleports you to entry `#1`.
+- `teleport_off` also hides the chat buttons from operators. Operators can still use `/function minemap:tp`.
+
+[docs/architecture.md](docs/architecture.md#known-issues) has the full list, with details.
+
+## Contributing
+
+Bug reports, new-version updates and fixes are all welcome. [CONTRIBUTING.md](CONTRIBUTING.md) covers how the pack is laid out, how to run the tests, and step-by-step guides for common changes such as supporting a new Minecraft version.
+
+## License
+
+[MIT](LICENSE)

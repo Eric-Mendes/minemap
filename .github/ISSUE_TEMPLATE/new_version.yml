@@ -1,0 +1,16 @@
+name: New Minecraft version
+description: Ask for minemap to support a Minecraft version that it does not support yet
+labels: [new version]
+body:
+  - type: input
+    id: version
+    attributes:
+      label: Minecraft version
+      placeholder: "26.5"
+    validations:
+      required: true
+  - type: textarea
+    id: notes
+    attributes:
+      label: New biomes or structures you know about
+      description: Optional. The maintainers check the game's registries either way.
