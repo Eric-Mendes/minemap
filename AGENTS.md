@@ -24,7 +24,8 @@ Python 3.10+, standard library only. Do not add third-party dependencies.
 - **Predicate syntax changed in 26.3** (format 121): `"condition":` before, `"type":` from then on.
 - **Macros.** A line that uses `$(arg)` must start with `$`, and every argument must be supplied by the caller (inline `{...}` or `with storage ...`). The tests check this, but only as a union of all writes, not per call path.
 - **Saved data is forever.** Worlds already contain `minemap:log entries`. Keep reading old shapes (entries without `pos`), and do not renumber entries: an entry's id is its position in the list.
-- **`add` needs a real player** as `@s`, because it reads the player-only `Dimension` tag.
+- **Player text is hostile.** Spot names come from renamed items. Never pass them through a macro and never write `$(name)` in a `tellraw`. Copy them with `set from`, and show them with `{"storage":"minemap:tmp","nbt":"row.name"}`. `save` and `spot_trigger` must stay non-macro.
+- **`save` needs a real player** as `@s`, because it reads the player-only `Dimension` tag.
 - **New scoreboard objectives** go in `load.mcfunction`. New triggers also need the enable, dispatch and reset lines in `tick.mcfunction`.
 - **Detect files keep their exact line format and order**: biomes by id, structures by display name, the fallback `tellraw` last, "a"/"an" matching the name.
 - Keep LF endings, a final newline and no trailing whitespace.

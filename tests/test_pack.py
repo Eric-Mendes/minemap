@@ -156,6 +156,60 @@ class FunctionReferenceTest(unittest.TestCase):
                         self.assertLessEqual(needed, given, f"missing macro arguments: {sorted(needed - given)}")
 
 
+class PlayerTextSafetyTest(unittest.TestCase):
+    """Names typed by players must never be pasted into a command.
+
+    Players name a spot by renaming an item in an anvil. If that text went
+    through a macro, a name with quotes could break the command or inject a
+    click_event that runs with the rights of whoever clicks it, such as an
+    operator. So it is only copied with "set from" and shown with nbt text
+    components.
+    """
+
+    PLAYER_TEXT_ENTRY = "spot_trigger"
+
+    def reachable(self, start: str, functions: dict) -> set:
+        seen, todo = set(), [start]
+        while todo:
+            name = todo.pop()
+            if name in seen or name not in functions:
+                continue
+            seen.add(name)
+            todo += [call.name for call in packlib.function_calls(functions[name])]
+        return seen
+
+    def test_player_text_never_reaches_a_name_macro(self):
+        for data_format in packlib.interesting_formats():
+            functions = packlib.effective_functions(data_format)
+            reachable = self.reachable(self.PLAYER_TEXT_ENTRY, functions)
+            self.assertIn("save", reachable)
+            for name in sorted(reachable):
+                with self.subTest(format=data_format, function=name):
+                    self.assertNotIn("name", packlib.macro_args(functions[name]),
+                                     "show the name with an nbt text component instead")
+
+    def test_entry_point_and_save_are_not_macros(self):
+        for name in (self.PLAYER_TEXT_ENTRY, "save"):
+            with self.subTest(function=name):
+                self.assertFalse(packlib.is_macro(ROOT / packlib.function_path(name)))
+
+    def test_spot_name_comes_from_the_held_item(self):
+        lines = [line for _, line in packlib.command_lines(ROOT / packlib.function_path(self.PLAYER_TEXT_ENTRY))]
+        self.assertIn(
+            'data modify storage minemap:tmp new.name set from entity @s '
+            'SelectedItem.components."minecraft:custom_name"',
+            lines,
+        )
+
+    def test_no_chat_message_pastes_a_name(self):
+        for data_format in packlib.interesting_formats():
+            for path in packlib.effective_functions(data_format).values():
+                for number, line in packlib.command_lines(path):
+                    if line.startswith("$tellraw"):
+                        with self.subTest(file=rel(path), line=number):
+                            self.assertNotIn("$(name)", line)
+
+
 class ScoreboardTest(unittest.TestCase):
     OBJECTIVE_ADD_RE = re.compile(r"^scoreboard objectives add (\S+) (\S+)")
     OBJECTIVE_TOKEN_RE = re.compile(r"(?<![\w.:])(minemap\.[a-z_]+|log_[a-z_]+)(?![\w.])")

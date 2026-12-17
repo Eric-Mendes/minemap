@@ -40,6 +40,7 @@ Minecraft refuses symlinked packs unless their target is allowed. Add a line suc
 - Lines that use `$(arg)` start with `$`, and the reverse.
 - Every macro call passes every argument the macro uses, for both inline `{...}` arguments and `with storage ...`.
 - Every scoreboard objective used anywhere is created in `load`, and every trigger is enabled, handled and reset in `tick`.
+- Spot names typed by players never reach a macro, and no chat message pastes `$(name)`.
 - **For each Minecraft version in `tests/registries/`**, the `detect_biome` and `detect_structure` that version loads:
   - name only ids that exist in it (one unknown id makes Minecraft drop the whole function),
   - cover every vanilla biome and structure,
@@ -83,6 +84,7 @@ Biome lines are sorted by id and structure lines by display name. The fallback `
 
 - Read the relevant section of [docs/architecture.md](docs/architecture.md) first.
 - If you change what is stored in `minemap:log entries`, keep old entries working. Worlds already contain them; see how `tp` handles entries without `pos`.
+- Text that players type, such as spot names, must never pass through a macro or be pasted into JSON text. Copy it with `data modify ... set from` and show it with an `nbt` text component. [docs/architecture.md](docs/architecture.md#named-spots-and-player-text) explains why, and the tests enforce it.
 - New scoreboard objectives must be created in `load.mcfunction` under the `minemap.` prefix. New triggers need the same three lines in `tick.mcfunction` as the existing ones.
 - Update the README if players or operators will notice the change, and `docs/architecture.md` if contributors need to know about it.
 

@@ -24,7 +24,7 @@ Minecraft runs `#minecraft:load` on world load and on `/reload`, and `#minecraft
 
 **`tick`** does three things for every online player:
 
-1. Re-enables the four trigger objectives. A `/trigger` command disables its objective after one use, so this re-arms it.
+1. Re-enables the five trigger objectives. A `/trigger` command disables its objective after one use, so this re-arms it.
 2. Runs the matching function for each player whose trigger score is 1 or more.
 3. Resets those trigger scores to 0.
 
@@ -32,9 +32,11 @@ Minecraft runs `#minecraft:load` on world load and on `/reload`, and `#minecraft
 
 ```
 tick
-├─ detect_biome      (as and at the player)  ─┐
-├─ detect_structure  (as and at the player)  ─┴─ add ─┬─ new_id     (first time only)
-│                                                     └─ announce   (with storage minemap:tmp row)
+├─ spot_trigger      (as and at the player)  ──────────┐
+├─ detect_biome      (as and at the player)  ─┐        │
+├─ detect_structure  (as and at the player)  ─┴─ add ──┴─ save ─┬─ new_id         (first time only)
+│                                                               ├─ announce_spot  (type "spot")
+│                                                               └─ announce       (biomes, structures)
 ├─ list              (as the player)
 │   ├─ list_row  (recursive, at most 10 levels deep)
 │   │   ├─ load_row ── load_index   (with storage minemap:tmp args)
@@ -46,8 +48,9 @@ tick
         └─ tp_go                    (with storage minemap:tmp row)
 
 Run by operators with /function:
-  biome {name}  ─┐
-  structure {name} ─┴─ add
+  biome {name}     ─┐
+  structure {name} ─┤
+  spot {name}      ─┴─ add
   tp {id}
   teleport_on, teleport_off
 ```
@@ -60,19 +63,22 @@ Run by operators with /function:
 | `tick` | | Re-enables triggers, dispatches, resets. |
 | `detect_biome` | | One `execute if biome` line per vanilla biome. The first match calls `add` with `return run`, which stops the function. A red message goes to the player when nothing matches. |
 | `detect_structure` | | The same idea, with a `location_check` predicate per structure. Some lines group several ids, for example the seven Ruined Portal variants. |
-| `add` | `type`, `article`, `name` | Gives the player an id if needed, appends an entry to the log and announces it. Needs a real player as `@s`, because it reads the `Dimension` tag that only players have. |
+| `spot_trigger` | | Copies the name of the player's held item into `minemap:tmp new.name`, then calls `save`. Refuses when the item has no custom name. |
+| `add` | `type`, `article`, `name` | Writes its arguments to `minemap:tmp new` and calls `save`. Only for names written in the pack or typed by operators. |
+| `save` | | Gives the player an id if needed, appends `minemap:tmp new` to the log at the player's position and announces it. Needs a real player as `@s`, because it reads the `Dimension` tag that only players have. Deliberately not a macro. |
 | `new_id` | | Hands out the next player number from `#last minemap.id`. |
-| `announce` | `article`, `name`, `type`, `x`, `y`, `z`, `id`, `dimension` | `tellraw @a` with a **[Teleport]** button. |
-| `biome`, `structure` | `name` | Operator wrappers around `add` with a custom name. |
+| `announce` | `article`, `type`, `x`, `y`, `z`, `id`, `dimension` | `tellraw @a` "found a ... biome/structure", with a **[Teleport]** button. |
+| `announce_spot` | `x`, `y`, `z`, `id`, `dimension` | `tellraw @a` "saved ...", with a **[Teleport]** button. |
+| `biome`, `structure`, `spot` | `name` | Operator wrappers around `add` with a custom name. |
 | `list` | | Shows page `log_list` of the log, newest first. |
 | `list_row` | | Prints entry `#n`, then counts `#n` and `#left` down and calls itself again. |
-| `list_print` | `id`, `dimension`, `name`, `type`, `x`, `y`, `z` | One row of the list. |
+| `list_print` | `id`, `dimension`, `type`, `x`, `y`, `z` | One row of the list. |
 | `list_next` | `page` | The **[Older entries]** link. |
 | `load_row` | | Copies entry `#n` into `minemap:tmp row` and sets `row.id`. |
 | `load_index` | `index` | `data modify ... set from storage minemap:log entries[$(index)]`. |
 | `tp_trigger` | | Checks `#tp_everyone`, then calls `tp` with the player's `log_tp` score. |
 | `tp` | `id` | Checks bounds, loads the entry, picks precise or whole coordinates, calls `tp_go`. |
-| `tp_go` | `dimension`, `tx`, `ty`, `tz`, `id`, `name`, `type` | Slow Falling, then the teleport, then a confirmation message. |
+| `tp_go` | `dimension`, `tx`, `ty`, `tz`, `id`, `type` | Slow Falling, then the teleport, then a confirmation message. |
 | `teleport_on`, `teleport_off` | | Set `#tp_everyone` to 1 or 0. |
 
 ## Data model
@@ -82,8 +88,8 @@ Run by operators with /function:
 ```
 entries: [
   {
-    type: "biome" | "structure",
-    name: "Cherry Grove",
+    type: "spot" | "biome" | "structure",
+    name: "Cherry Grove",                // for spots, whatever the player typed
     x: 120, y: 72, z: -340,              // whole block coordinates (ints)
     pos: [120.5d, 72.0d, -339.7d],       // exact position (doubles)
     dimension: "minecraft:overworld",
@@ -103,7 +109,8 @@ Functions use it to pass macro arguments. Nothing in it needs to survive between
 
 | Path | Written by | Read by |
 |---|---|---|
-| `row` | `add`, `load_row`, `tp` | `announce`, `list_print`, `tp_go` |
+| `new` | `add`, `spot_trigger` | `save` |
+| `row` | `save`, `load_row`, `tp` | `announce`, `announce_spot`, `list_print`, `tp_go` |
 | `args.index` | `load_row` | `load_index` |
 | `args.id` | `tp_trigger` | `tp` |
 | `next.page` | `list` | `list_next` |
@@ -112,13 +119,24 @@ Functions use it to pass macro arguments. Nothing in it needs to survive between
 
 | Objective | Criterion | Holders |
 |---|---|---|
-| `log_biome`, `log_structure`, `log_list`, `log_tp` | `trigger` | Players. For `log_list` the value is the page; for `log_tp` it is the entry id. |
+| `log_spot`, `log_biome`, `log_structure`, `log_list`, `log_tp` | `trigger` | Players. For `log_list` the value is the page; for `log_tp` it is the entry id. |
 | `minemap.id` | `dummy` | Players (their number) and `#last` (the counter). |
 | `minemap.config` | `dummy` | `#10` (the constant 10, for page maths) and `#tp_everyone` (0 or 1). |
 | `minemap.tmp` | `dummy` | Fake players `#total`, `#skip`, `#n`, `#left`, `#index`. |
-| `minemap.x`, `minemap.y`, `minemap.z` | `dummy` | Players, briefly, inside `add`. |
+| `minemap.x`, `minemap.y`, `minemap.z` | `dummy` | Players, briefly, inside `save`. |
 
 Every `minemap.tmp` value and the `minemap:tmp` storage are shared by all players. That is safe because Minecraft runs `execute as @a run function ...` one player at a time, to completion. Do not introduce `schedule` calls that rely on them.
+
+## Named spots and player text
+
+`/trigger` only carries numbers, so a player names a spot with an item renamed in an anvil. `spot_trigger` reads it from `SelectedItem.components."minecraft:custom_name"`. A plain name is stored there as a string. A styled one is a text component compound, and its `text` is used. Any other shape is refused.
+
+That name is text a player controls, so it is handled with two rules:
+
+1. **It never passes through a macro.** It is copied with `data modify ... set from` into `minemap:tmp new` and then into the log. If it were pasted into a command with `$(name)`, a `"` could break the command or change what it does.
+2. **It is shown with an `nbt` text component**, `{"storage":"minemap:tmp","nbt":"row.name"}`, and never pasted into JSON. Otherwise a crafted name could add a hidden `click_event` to a chat message, and that event would run with the rights of whoever clicked it, operators included.
+
+`PlayerTextSafetyTest` in `tests/test_pack.py` enforces both. Biome and structure names follow the same display path, so there is only one way names reach chat.
 
 ## Version overlays
 
@@ -142,7 +160,7 @@ Starting with 26.3 (format 121), predicates name their type with `"type"` instea
 These are current behaviours, not decisions to defend. Fixes are welcome; please add a test with each one where you can.
 
 1. **Article in operator commands.** `biome` and `structure` always pass `article:"a"`.
-2. **Quotes in custom names.** `name` is pasted into SNBT and then into JSON text. A `"` or `\` breaks the command; a crafted name could inject text components into announcements. Only operators can do this.
+2. **Quotes in operator names.** The operator commands `biome`, `structure` and `spot` paste `name` into SNBT inside `add`, so a `"` or `\` breaks the command. Names from renamed items are not affected; see [Named spots and player text](#named-spots-and-player-text).
 3. **Negative trigger values.** `tick` only resets scores of 1 or more. After `/trigger log_list set -3` the score stays at -3, so a later `/trigger log_list add 5` opens page 2.
 4. **Bare `/trigger log_tp`.** This adds 1 to the score, which means "teleport to #1".
 5. **`teleport_off` and operators.** It blocks `/trigger log_tp` for operators too, though the message says teleporting is "limited to operators". Operators must use `/function minemap:tp`.

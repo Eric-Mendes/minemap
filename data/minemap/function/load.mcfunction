@@ -2,6 +2,7 @@ scoreboard objectives add log_biome trigger
 scoreboard objectives add log_structure trigger
 scoreboard objectives add log_list trigger
 scoreboard objectives add log_tp trigger
+scoreboard objectives add log_spot trigger
 scoreboard objectives add minemap.id dummy
 scoreboard objectives add minemap.tmp dummy
 scoreboard objectives add minemap.config dummy
