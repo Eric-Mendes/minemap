@@ -1,0 +1,27 @@
+# Finds the structure the player is standing in and logs it
+execute if predicate {"condition":"minecraft:location_check","predicate":{"structures":["minecraft:ancient_city"]}} run return run function minemap:add {type:"structure",article:"an",name:"Ancient City"}
+execute if predicate {"condition":"minecraft:location_check","predicate":{"structures":["minecraft:bastion_remnant"]}} run return run function minemap:add {type:"structure",article:"a",name:"Bastion Remnant"}
+execute if predicate {"condition":"minecraft:location_check","predicate":{"structures":["minecraft:buried_treasure"]}} run return run function minemap:add {type:"structure",article:"a",name:"Buried Treasure"}
+execute if predicate {"condition":"minecraft:location_check","predicate":{"structures":["minecraft:desert_pyramid"]}} run return run function minemap:add {type:"structure",article:"a",name:"Desert Pyramid"}
+execute if predicate {"condition":"minecraft:location_check","predicate":{"structures":["minecraft:village_desert"]}} run return run function minemap:add {type:"structure",article:"a",name:"Desert Village"}
+execute if predicate {"condition":"minecraft:location_check","predicate":{"structures":["minecraft:end_city"]}} run return run function minemap:add {type:"structure",article:"an",name:"End City"}
+execute if predicate {"condition":"minecraft:location_check","predicate":{"structures":["minecraft:igloo"]}} run return run function minemap:add {type:"structure",article:"an",name:"Igloo"}
+execute if predicate {"condition":"minecraft:location_check","predicate":{"structures":["minecraft:jungle_pyramid"]}} run return run function minemap:add {type:"structure",article:"a",name:"Jungle Temple"}
+execute if predicate {"condition":"minecraft:location_check","predicate":{"structures":["minecraft:mineshaft","minecraft:mineshaft_mesa"]}} run return run function minemap:add {type:"structure",article:"a",name:"Mineshaft"}
+execute if predicate {"condition":"minecraft:location_check","predicate":{"structures":["minecraft:fortress"]}} run return run function minemap:add {type:"structure",article:"a",name:"Nether Fortress"}
+execute if predicate {"condition":"minecraft:location_check","predicate":{"structures":["minecraft:nether_fossil"]}} run return run function minemap:add {type:"structure",article:"a",name:"Nether Fossil"}
+execute if predicate {"condition":"minecraft:location_check","predicate":{"structures":["minecraft:monument"]}} run return run function minemap:add {type:"structure",article:"an",name:"Ocean Monument"}
+execute if predicate {"condition":"minecraft:location_check","predicate":{"structures":["minecraft:ocean_ruin_cold","minecraft:ocean_ruin_warm"]}} run return run function minemap:add {type:"structure",article:"an",name:"Ocean Ruin"}
+execute if predicate {"condition":"minecraft:location_check","predicate":{"structures":["minecraft:pillager_outpost"]}} run return run function minemap:add {type:"structure",article:"a",name:"Pillager Outpost"}
+execute if predicate {"condition":"minecraft:location_check","predicate":{"structures":["minecraft:village_plains"]}} run return run function minemap:add {type:"structure",article:"a",name:"Plains Village"}
+execute if predicate {"condition":"minecraft:location_check","predicate":{"structures":["minecraft:ruined_portal","minecraft:ruined_portal_desert","minecraft:ruined_portal_jungle","minecraft:ruined_portal_mountain","minecraft:ruined_portal_nether","minecraft:ruined_portal_ocean","minecraft:ruined_portal_swamp"]}} run return run function minemap:add {type:"structure",article:"a",name:"Ruined Portal"}
+execute if predicate {"condition":"minecraft:location_check","predicate":{"structures":["minecraft:village_savanna"]}} run return run function minemap:add {type:"structure",article:"a",name:"Savanna Village"}
+execute if predicate {"condition":"minecraft:location_check","predicate":{"structures":["minecraft:shipwreck","minecraft:shipwreck_beached"]}} run return run function minemap:add {type:"structure",article:"a",name:"Shipwreck"}
+execute if predicate {"condition":"minecraft:location_check","predicate":{"structures":["minecraft:village_snowy"]}} run return run function minemap:add {type:"structure",article:"a",name:"Snowy Village"}
+execute if predicate {"condition":"minecraft:location_check","predicate":{"structures":["minecraft:stronghold"]}} run return run function minemap:add {type:"structure",article:"a",name:"Stronghold"}
+execute if predicate {"condition":"minecraft:location_check","predicate":{"structures":["minecraft:swamp_hut"]}} run return run function minemap:add {type:"structure",article:"a",name:"Swamp Hut"}
+execute if predicate {"condition":"minecraft:location_check","predicate":{"structures":["minecraft:village_taiga"]}} run return run function minemap:add {type:"structure",article:"a",name:"Taiga Village"}
+execute if predicate {"condition":"minecraft:location_check","predicate":{"structures":["minecraft:trail_ruins"]}} run return run function minemap:add {type:"structure",article:"a",name:"Trail Ruins"}
+execute if predicate {"condition":"minecraft:location_check","predicate":{"structures":["minecraft:trial_chambers"]}} run return run function minemap:add {type:"structure",article:"a",name:"Trial Chambers"}
+execute if predicate {"condition":"minecraft:location_check","predicate":{"structures":["minecraft:mansion"]}} run return run function minemap:add {type:"structure",article:"a",name:"Woodland Mansion"}
+tellraw @s {"text":"No structure found here. Stand inside it and try again.","color":"red"}
