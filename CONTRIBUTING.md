@@ -107,9 +107,13 @@ Keep each pull request to one topic. A version update and a behaviour fix are ea
 
 ## Releases (maintainers)
 
-Pushing a tag such as `v1.2.0` makes the Release workflow run the tests, build `minemap-v1.2.0.zip` and attach it to a new GitHub release with generated notes.
+The Release workflow runs the tests, builds `minemap-<tag>.zip` and attaches it to the GitHub release for the tag. Either way of releasing works:
 
-```sh
-git tag v1.2.0
-git push origin v1.2.0
-```
+- **Push a tag.** The workflow creates the release with generated notes.
+  ```sh
+  git tag v1.2.0
+  git push origin v1.2.0
+  ```
+- **Publish a release in the GitHub web interface** with a new `v*` tag. The workflow adds the zip to it a minute later.
+
+If a release ends up without its zip, run the workflow by hand: **Actions → Release → Run workflow**, and enter the tag. You can also run `gh workflow run release.yml -f tag=v1.2.0`. This rebuilds from that tag and replaces any zip already attached.
