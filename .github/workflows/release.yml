@@ -1,26 +1,51 @@
 name: Release
 
-# Push a tag such as v1.2.0 to publish dist/minemap.zip as a GitHub release.
+# Builds minemap-<tag>.zip and attaches it to the GitHub release for that tag.
+#
+# Either way of releasing works:
+# - push a tag such as v1.2.0, and this workflow creates the release;
+# - publish a release in the GitHub web interface, which creates the tag,
+#   and this workflow adds the zip to that release.
+#
+# To build and attach the zip for a tag that already exists, run this
+# workflow by hand (Actions > Release > Run workflow) and enter the tag.
 on:
   push:
     tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Existing tag to build and attach, e.g. v1.0.0"
+        required: true
 
 permissions:
   contents: write
 
+concurrency:
+  group: release-${{ inputs.tag || github.ref_name }}
+
 jobs:
   release:
     runs-on: ubuntu-latest
+    env:
+      TAG: ${{ inputs.tag || github.ref_name }}
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: refs/tags/${{ env.TAG }}
       - uses: actions/setup-python@v5
         with:
           python-version: "3.13"
       - name: Run static tests
         run: python -m unittest discover -s tests -v
       - name: Build the datapack zip
-        run: python tools/build.py -o "dist/minemap-${GITHUB_REF_NAME}.zip"
-      - name: Create the release
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: gh release create "$GITHUB_REF_NAME" "dist/minemap-${GITHUB_REF_NAME}.zip" --generate-notes
+        run: python tools/build.py -o "dist/minemap-${TAG}.zip"
+      - name: Create the release or add the zip to it
+        run: |
+          if gh release view "$TAG" > /dev/null 2>&1; then
+            gh release upload "$TAG" "dist/minemap-${TAG}.zip" --clobber
+          else
+            gh release create "$TAG" "dist/minemap-${TAG}.zip" --generate-notes
+          fi
